@@ -9,7 +9,7 @@ intact, the way `cat` or an old line editor leaves it.
 nved is a from-scratch descendant of [ved](https://github.com/excelano/ved), an
 `ed` clone. Where ved replays commands against text, nved lets you move a real
 cursor through committed lines and change them directly. It is deliberately
-small and single-purpose — one window, one buffer — and best suited to dialing
+small and single-purpose (one window, one buffer) and best suited to dialing
 in a specific part of a file by line number, not to scrolling through large
 files.
 
@@ -41,7 +41,7 @@ Or download the `windows_amd64` zip from the
 [releases page](https://github.com/excelano/nved/releases) and unzip it. Either
 way, run `nved` from [Windows Terminal](https://aka.ms/terminal): nved draws with
 ANSI escape sequences, which the modern terminal renders but the legacy console
-host (`conhost`) does not — so a recent Windows 10 or 11 with Windows Terminal
+host (`conhost`) does not, so a recent Windows 10 or 11 with Windows Terminal
 is the target.
 
 ### Go
@@ -84,7 +84,7 @@ At the `>` prompt you address lines by number:
 | `wrap on\|off` | word-wrap long lines, or show one per row and pan sideways |
 
 The `.` separator sits under the right hand on the numeric keypad, where there is
-no comma; a `,` works in its place anywhere — the two are interchangeable.
+no comma; a `,` works in its place anywhere.
 
 A number can be offset from the end with `$-N`, so `$-9.$` is the last ten lines.
 `tail` is the everyday shorthand for that: bare `tail` brings the last screenful
@@ -92,8 +92,8 @@ on screen ready to climb into, and `tail 10` shows the last ten lines. `head` is
 its mirror at the top. The offset is `ed`'s address arithmetic, restricted to the
 `$` anchor since nved has no roaming current line.
 
-You can also open straight to a range. A `+spec` argument — `spec` is any of the
-commands above — runs once on startup, so the block is already on screen at the
+You can also open straight to a range. A `+spec` argument (`spec` is any of the
+commands above) runs once on startup, so the block is already on screen at the
 prompt:
 
 ```sh
@@ -118,12 +118,12 @@ The printed block sits just above the prompt. Climb into it to edit:
 - **Up** lands on the bottom line, **Left** at the end of the last line, **Ctrl+Home** on the first line.
 - Arrows move the cursor; **Ctrl+Left** / **Ctrl+Right** skip by words; **Home** / **End** and **Ctrl+Home** / **Ctrl+End** jump to the edges.
 - **Enter** splits a line, **Backspace** and **Delete** join lines, typing inserts.
-- **Ctrl+U** undoes the last edit. The history lives with the buffer, so it works at the `>` prompt too and survives climbing in and out — if the undone edit has scrolled off, nved reprints it.
-- **Ctrl+S** saves in place without leaving (your cursor stays put); **Ctrl+X** exits — the save and exit chords work while editing, just as at the prompt.
-- Leave the editor with **Esc** or **Ctrl+C**, or by stepping off the bottom (**Down**) or off the end of the last line (**Right**) — the mirror of how you climbed in.
+- **Ctrl+U** undoes the last edit. The history lives with the buffer, so it works at the `>` prompt too and survives climbing in and out. If the undone edit has scrolled off, nved reprints it.
+- **Ctrl+S** saves in place without leaving (your cursor stays put); **Ctrl+X** exits. The save and exit chords work while editing, just as at the prompt.
+- Leave the editor with **Esc** or **Ctrl+C**, or by stepping off the bottom (**Down**) or off the end of the last line (**Right**), the mirror of how you climbed in.
 
 Structural edits are typed at the prompt rather than done with the cursor.
-`append [N]` — short `a`, taken from ved — reads the lines you type and adds them
+`append [N]` (short `a`, taken from ved) reads the lines you type and adds them
 after line N, one per Enter, until a line that is nothing but a period ends the
 run:
 
@@ -145,10 +145,10 @@ a block of text into the terminal arrives the same way — the one path into nve
 for text you did not type by hand. The terminator brings ved's limitation with
 it: a line that is only a period cannot be entered this way.
 
-`delete N` — short `d`, also from ved — removes line N, or an `N.M` range, and
+`delete N` (short `d`, also from ved) removes line N, or an `N.M` range, and
 answers to `kill row N` (`kr`) as well, the spelling that names its axis the way
 the column commands do. Deleting a range asks first; deleting a single line does
-not. `insert row [N]` — short `ir` — opens a single blank line after line N to
+not. `insert row [N]` (short `ir`) opens a single blank line after line N to
 climb into, which in a delimited view is a well-formed empty record with one
 field per column. Each is a single **Ctrl+U** undo however many
 lines it moved, and a bare `rows` reports the line count.
@@ -156,7 +156,7 @@ lines it moved, and a bare `rows` reports the line count.
 Long lines are word-wrapped by nved itself, with a continuation indent that lines
 the wrapped text up under the gutter. `wrap off` turns that off: each line then
 takes a single row, and a line wider than the terminal shows a faint `‹` or `›`
-where it runs off the side — climb in and the row pans sideways to follow the
+where it runs off the side; climb in and the row pans sideways to follow the
 cursor, the gutter held fixed at the left. It is the plain-text counterpart of the
 aligned column view's horizontal pan. `wrap on` restores wrapping, and a bare
 `wrap` reports the current setting. Edits stay inside the printed block; to edit
@@ -164,7 +164,7 @@ elsewhere, print that range and climb into it.
 
 ## Finding and replacing
 
-`find <regex>` — short `f` — searches the whole buffer for a Go regular expression
+`find <regex>` (short `f`) searches the whole buffer for a Go regular expression
 (RE2), jumps to the first match, and highlights it; `find next` (or `fn`) steps to
 the next one and wraps back to the top at the end. `replace /old/new/` (`r`) is its
 twin: it highlights the first match *unchanged*, then each `replace next` (`rn`)
@@ -177,11 +177,11 @@ escaping a slash, and capture groups expand in the replacement as `$1`, `$2`.
 **Ctrl+F** and **Ctrl+R** seed the prompt with `find ` and `replace `; after a
 match the prompt arms the next step, so **Enter** repeats it and **Esc** clears it,
 and climbing in with **Up** or **Left** drops the cursor straight onto the
-highlighted match — find a line by its content, then edit it in place.
+highlighted match: find a line by its content, then edit it in place.
 
 ## Viewing delimited files (CSV, TSV, DSV)
 
-A `.csv` is a text file, so nved opens it as plain text — nothing happens until
+A `.csv` is a text file, so nved opens it as plain text. Nothing happens until
 you ask. Set a delimiter and the printed block renders as aligned columns:
 
 ```
@@ -193,17 +193,17 @@ their own:
 
 | Command                | Effect                                                |
 |------------------------|-------------------------------------------------------|
-| `dsv C`                | split each line into columns on `C` — a character, or the name `tab` or `unit` |
+| `dsv C`                | split each line into columns on `C` (a character, or the name `tab` or `unit`) |
 | `dsv off`              | back to plain text                                    |
 | `quotes on\|off`       | respect `"quoted,fields"` when splitting              |
 | `headers on\|off`      | draw line 1 as a faint column header, pinned when it scrolls off |
 | `linebreaks newline\|record` | the record separator (`record` is the ASCII record separator, 0x1E) |
-| `csv` `tsv` `asv`      | presets — `csv` is `dsv ,` with quotes and headers on, `tsv` the same with tabs, `asv` the ASCII-separated set (`unit` between fields, `record` between rows); `csv off` (or `tsv`/`asv off`) is `dsv off` |
+| `csv` `tsv` `asv`      | presets: `csv` is `dsv ,` with quotes and headers on, `tsv` the same with tabs, `asv` the ASCII-separated set (`unit` between fields, `record` between rows); `csv off` (or `tsv`/`asv off`) is `dsv off` |
 
-Each switch invoked bare — `dsv`, `quotes`, `headers`, `linebreaks` — reports its
+Each switch invoked bare (`dsv`, `quotes`, `headers`, `linebreaks`) reports its
 current state instead of changing it. Columns are sized to the widest cell on
 screen, and the delimiter itself is drawn faint in the gap between them, so a row
-reads `a , b` — you see what actually separates the fields, the same reason
+reads `a , b`: you see what actually separates the fields, the same reason
 quoted cells keep their quotes. A row wider than the terminal shows a faint `‹`
 or `›` where content runs off the side; climb in and the columns pan sideways to
 follow the cursor, the way Page-Up and Page-Down follow it down the file, with
@@ -211,7 +211,7 @@ the line-number gutter held fixed at the left.
 
 The two ASCII information separators are worth knowing: `unit` (0x1F) for fields
 and `record` (0x1E) for rows never occur in ordinary text, so a file delimited by
-them needs no quoting or escaping at all — `asv` is the one-word way to read one.
+them needs no quoting or escaping at all, and `asv` is the one-word way to read one.
 
 Because the view is reached through ordinary commands, `+spec` opens straight into
 it:
@@ -223,7 +223,7 @@ nved +dsv ';' +quotes on +headers on data.dsv
 ```
 
 Specs run in the order written, so a preset can be laid down first and a single
-knob tuned after it — `+csv +headers off` reads a comma file whose first row is
+knob tuned after it: `+csv +headers off` reads a comma file whose first row is
 data, while `+headers off +csv` turns headers back on and is not the same thing.
 
 Climb into an aligned block and you edit it in place, cell by cell. `Tab` and
@@ -231,17 +231,17 @@ Climb into an aligned block and you edit it in place, cell by cell. `Tab` and
 re-aligns as you type — widen one cell and the columns below it shift to match.
 Editing changes the field value only: the delimiter key is swallowed, and
 `Enter`-split and row joins are suppressed, so you can't accidentally restructure
-the file from inside a cell. The one exception is a quoted cell — inside the
+the file from inside a cell. The one exception is a quoted cell: inside the
 quotes the delimiter is data, so typing a comma in `"a,b"` works; to put one in a
 plain cell, quote it first by typing `"` at each end.
 
 Whole columns and rows are edited by command rather than from inside a cell.
 Columns have no line number, so `columns` (or `c`) prints a faint letter ruler above
 the grid, labeling them `A`, `B`, `C`… from the left the way a spreadsheet does;
-`insert column [L]` — short `ic` — adds an empty column before column L (a bare
+`insert column [L]` (short `ic`) adds an empty column before column L (a bare
 `insert column` appends, `ic A` prepends), and `kill column L` (`kc`) removes column
 L from every row after a confirmation, naming the column when headers are on. Row insert and
-delete — `insert row` / `ir` and `kill row` / `kr`, described above — work here
+delete (`insert row` / `ir` and `kill row` / `kr`, described above) work here
 too, the row insert carrying one empty field per column so it lines up. `append` takes
 raw record text rather than cells, so you type the delimiters yourself and the
 new rows align once they land. Each column or row edit is a single undo; for
@@ -257,7 +257,7 @@ Scoutbook exports emit) or UTF-16, nved prints a warning at startup naming the
 encoding, with a hint for converting it. A file that is not valid UTF-8 and
 matches no known encoding gets a warning saying so. To avoid silently
 corrupting a non-UTF-8 source by saving edits as UTF-8, `s` (save) refuses to
-overwrite the original file in that case — `s <newname>` to a different file
+overwrite the original file in that case, though `s <newname>` to a different file
 still works, so you can dump the buffer somewhere else and then convert.
 
 ## As your default editor
@@ -265,7 +265,7 @@ still works, so you can dump the buffer somewhere else and then convert.
 nved honors the contract that `git`, `crontab -e`, and `sudoedit` expect of an
 editor: it takes the file as an argument, writes your changes back to that path
 when you save, and exits zero. Pair it with the `+.` start spec so the file is
-printed and ready to climb into the moment it opens — without it nved comes up at
+printed and ready to climb into the moment it opens. Without it, nved comes up at
 a bare prompt with nothing shown:
 
 ```sh
@@ -273,8 +273,8 @@ export VISUAL="nved +."
 git config --global core.editor "nved +."
 ```
 
-nved drives the terminal in raw mode, so it fits the `VISUAL` slot — the
-interactive, cursor-driven editor — rather than `EDITOR`, the line-editor fallback
+nved drives the terminal in raw mode, so it fits the `VISUAL` slot (the
+interactive, cursor-driven editor) rather than `EDITOR`, the line-editor fallback
 some tools reach for when there is no usable terminal. If you want the `EDITOR`
 slot filled too, [ved](https://github.com/excelano/ved) is the natural companion:
 an `ed`-style line editor that reads commands a line at a time, which is what
@@ -285,9 +285,9 @@ export EDITOR=ved
 ```
 
 A normal exit returns zero whether or not you saved, so quitting without writing
-leaves the file untouched — git then declines the empty commit, the same as
+leaves the file untouched, and git then declines the empty commit, the same as
 backing out of any editor without saving.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
