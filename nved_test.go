@@ -24,7 +24,7 @@ func newEditor(t *testing.T, lines []string, cy, cx int) *editor {
 	screen = io.Discard
 	t.Cleanup(func() { screen = os.Stdout })
 	b := &buffer{lines: append([]string(nil), lines...)}
-	return &editor{r: &repl{b: b, termW: 80, termH: 24, wrap: true}, start: 1, count: len(lines), cy: cy, cx: cx}
+	return &editor{r: &repl{rd: &reader{peek: -1}, b: b, termW: 80, termH: 24, wrap: true}, start: 1, count: len(lines), cy: cy, cx: cx}
 }
 
 func TestSplitLines(t *testing.T) {
@@ -268,7 +268,7 @@ func TestExitCleanImmediate(t *testing.T) {
 func TestInterveningCommandDisarmsExit(t *testing.T) {
 	b := &buffer{modified: true, lines: []string{""}}
 	doExit(b)                  // arm
-	(&repl{b: b}).dispatch("") // an empty command line should disarm
+	(&repl{rd: &reader{peek: -1}, b: b}).dispatch("") // an empty command line should disarm
 	if b.exitArmed {
 		t.Fatal("an intervening command should disarm the exit warning")
 	}
@@ -400,7 +400,7 @@ func TestBlockGeometry(t *testing.T) {
 }
 
 func newRepl(lines []string, termW, termH int) *repl {
-	return &repl{b: &buffer{lines: append([]string(nil), lines...)}, termW: termW, termH: termH, wrap: true}
+	return &repl{rd: &reader{peek: -1}, b: &buffer{lines: append([]string(nil), lines...)}, termW: termW, termH: termH, wrap: true}
 }
 
 func TestVisibleTailAndFillDown(t *testing.T) {
@@ -913,7 +913,7 @@ func newAlignedEditor(t *testing.T, lines []string, delim rune, quotes, headers 
 	screen = io.Discard
 	t.Cleanup(func() { screen = os.Stdout })
 	b := &buffer{lines: append([]string(nil), lines...)}
-	r := &repl{b: b, termW: 80, termH: 24, delim: delim, quotes: quotes, headers: headers, wrap: true}
+	r := &repl{rd: &reader{peek: -1}, b: b, termW: 80, termH: 24, delim: delim, quotes: quotes, headers: headers, wrap: true}
 	e := &editor{r: r, start: 1, count: len(lines), cy: cy, cx: cx, aligned: true}
 	e.recomputeColW()
 	return e
@@ -1026,7 +1026,7 @@ func newWrapOffEditor(t *testing.T, lines []string, cy, cx int) *editor {
 	screen = io.Discard
 	t.Cleanup(func() { screen = os.Stdout })
 	b := &buffer{lines: append([]string(nil), lines...)}
-	r := &repl{b: b, termW: 80, termH: 24, wrap: false}
+	r := &repl{rd: &reader{peek: -1}, b: b, termW: 80, termH: 24, wrap: false}
 	return &editor{r: r, start: 1, count: len(lines), cy: cy, cx: cx}
 }
 
@@ -1563,14 +1563,14 @@ func TestExitAliases(t *testing.T) {
 	// Every alias quits a clean buffer at once.
 	for _, cmd := range []string{"x", "exit", "q", "quit"} {
 		b := &buffer{lines: []string{"hi"}}
-		if !(&repl{b: b}).dispatch(cmd) {
+		if !(&repl{rd: &reader{peek: -1}, b: b}).dispatch(cmd) {
 			t.Errorf("%q on a clean buffer should quit", cmd)
 		}
 	}
 	// Warn-twice spans the aliases: a first exit (any alias) arms, a second
 	// (any alias) discards.
 	b := &buffer{lines: []string{"hi"}, modified: true}
-	r := &repl{b: b}
+	r := &repl{rd: &reader{peek: -1}, b: b}
 	if r.dispatch("q") {
 		t.Fatal("first exit on a dirty buffer should warn, not quit")
 	}

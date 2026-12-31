@@ -183,7 +183,7 @@ func main() {
 		emitf("%s: %d lines\n", name, len(b.lines))
 	}
 
-	w, h := termSize(fd)
+	w, h := termSize()
 	r := &repl{b: b, rd: newReader(), termW: w, termH: h, wrap: true}
 	for _, spec := range startSpecs {
 		if r.dispatch(spec) {
@@ -247,9 +247,10 @@ At the prompt, type h for the command and key reference.
 }
 
 // termSize reports the terminal's column and row count, falling back to 80×24 if
-// the size can't be read.
-func termSize(fd int) (w, h int) {
-	w, h, err := term.GetSize(fd)
+// the size can't be read. It asks about the output, since a Windows console
+// knows the size of that alone.
+func termSize() (w, h int) {
+	w, h, err := term.GetSize(int(os.Stdout.Fd()))
 	if err != nil || w <= 0 || h <= 0 {
 		return 80, 24
 	}
@@ -257,9 +258,11 @@ func termSize(fd int) (w, h int) {
 }
 
 // refreshSize re-reads the terminal size, so a window resize between commands is
-// picked up the next time a block is printed. (Mid-edit resize — SIGWINCH — is a
-// later slice.)
-func (r *repl) refreshSize() { r.termW, r.termH = termSize(int(os.Stdin.Fd())) }
+// picked up the next time a block is printed or climbed into.
+func (r *repl) refreshSize() {
+	r.termW, r.termH = termSize()
+	r.rd.resized = false
+}
 
 // run drives the loop: print the prompt, read a command, and either dispatch
 // it, climb into the last block, or quit.

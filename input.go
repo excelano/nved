@@ -39,6 +39,7 @@ const (
 	keyCtrlU
 	keyCtrlF
 	keyCtrlR
+	keyResize // not a key: the terminal changed size
 )
 
 type key struct {
@@ -56,9 +57,28 @@ type key struct {
 type reader struct {
 	bytes chan byte
 	peek  int // a pushed-back byte, or -1 when none
+
+	// resize delivers a change of the terminal's size, read as a keyResize so
+	// that it waits its turn between keys and never lands inside an escape
+	// sequence. resized stays set until the size is next read.
+	resize  chan struct{}
+	resized bool
 }
 
-func newReader() *reader { return newReaderFrom(os.Stdin) }
+func newReader() *reader {
+	rd := newReaderFrom(os.Stdin)
+	rd.resize = make(chan struct{}, 1)
+	watchResize(rd.resize)
+	return rd
+}
+
+// noteResize reports a resize without waiting: one already pending covers it.
+func noteResize(resize chan<- struct{}) {
+	select {
+	case resize <- struct{}{}:
+	default:
+	}
+}
 
 // newReaderFrom starts a reader over an arbitrary source (os.Stdin in normal
 // use; a pipe in tests). The pump goroutine lives until the source reaches EOF,
@@ -128,6 +148,18 @@ func (rd *reader) waitByte(d time.Duration) bool {
 
 // readKey returns the next decoded key. ok is false at end of input.
 func (rd *reader) readKey() (key, bool) {
+	if rd.peek < 0 {
+		select {
+		case <-rd.resize:
+			rd.resized = true
+			return key{kind: keyResize}, true
+		case b, ok := <-rd.bytes:
+			if !ok {
+				return key{}, false
+			}
+			rd.peek = int(b)
+		}
+	}
 	b, ok := rd.readByte()
 	if !ok {
 		return key{}, false

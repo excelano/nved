@@ -30,6 +30,7 @@ func out(s string) { io.WriteString(screen, s) }
 const (
 	csiEL      = "\x1b[K"
 	csiED      = "\x1b[J"
+	csiHome    = "\x1b[H" // to the top left of the screen
 	csiWrapOff = "\x1b[?7l"
 	csiWrapOn  = "\x1b[?7h"
 	csiHide    = "\x1b[?25l" // hide the cursor while a redraw walks it across rows
@@ -122,8 +123,10 @@ const (
 // line. It turns the terminal's own wrap off, repaints the block in our
 // wrap-aware layout, edits, then restores the prompt and the terminal's wrap. It
 // reuses the width printLines drew the block at (r.termW) rather than re-reading
-// it, so the editor's layout matches what is already on screen. On return r.last
-// reflects the block's (possibly changed) size.
+// it, so the editor's layout matches what is already on screen, unless the
+// terminal has been resized since: then what is on screen has been rewrapped by
+// the terminal, and the block is drawn afresh. On return r.last reflects the
+// block's (possibly changed) size.
 func (r *repl) edit(climb key, toMatch bool) editAction {
 	e := &editor{r: r, start: r.last.start, count: r.last.count, top: r.last.top}
 	e.aligned = r.delim != 0
@@ -162,10 +165,14 @@ func (r *repl) edit(climb key, toMatch bool) editAction {
 	// layout, and lands the cursor at its target.
 	out("\r" + csiEL)
 	out(csiWrapOff)
-	if e.windowed() {
-		e.panToCursor() // a wide last line climbed into at its end starts panned into view
+	if r.rd.resized {
+		e.redrawResized()
+	} else {
+		if e.windowed() {
+			e.panToCursor() // a wide last line climbed into at its end starts panned into view
+		}
+		e.repaintAll(prePhysRow)
 	}
-	e.repaintAll(prePhysRow)
 
 	action := e.loop()
 
@@ -187,6 +194,11 @@ func (e *editor) loop() editAction {
 		k, ok := e.r.rd.readKey()
 		if !ok {
 			return actNone
+		}
+		if k.kind == keyResize {
+			e.redrawResized() // redraws the header too, so nothing is left flashed
+			e.flash = false
+			continue
 		}
 		// A save confirmation flashed in the header is cleared on the next key,
 		// restoring the live line counts.
@@ -1037,6 +1049,19 @@ func (e *editor) repaintAll(prePhysRow int) {
 	targetRow, targetCol := e.physCursor()
 	out(cuu(e.viewHeight()-targetRow) + cha(targetCol))
 	out(csiShow)
+}
+
+// redrawResized draws the block for the terminal's new size, the cursor staying
+// where it is in the text. A terminal rewraps what is already on it when its
+// width changes, each in its own way, so where the old rows went is not known:
+// the screen is cleared and the block drawn from the top of it.
+func (e *editor) redrawResized() {
+	e.r.refreshSize()
+	if e.windowed() {
+		e.panToCursor()
+	}
+	out(csiHome + csiED)
+	e.repaintAll(-e.headRows())
 }
 
 // emitAligned prints one aligned row — buffer line num, rendered as its raw cells
